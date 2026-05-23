@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # [컨테이너 1] PostgreSQL 외부 데이터베이스 독립 상자
+  db:
+    image: postgres:14
+    restart: always
+    environment:
+      POSTGRES_DB: lotto_db
+      POSTGRES_USER: lotto_user
+      POSTGRES_PASSWORD: password123!
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # 데이터 유실 방지 볼륨 매핑
+
+  # [컨테이너 2] Django 웹 서비스 상자
+  web:
+    build: .                                    # 현재 폴더의 Dockerfile 빌드
+    command: >
+      sh -c "python manage.py makemigrations &&
+             python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"                             # 호스트PC와 컨테이너 포트 공유
+    environment:
+      - DB_HOST=db
+    depends_on:
+      - db                                      # DB 컨테이너가 켜진 후 장고가 켜지도록 순서 보장
+
+volumes:
+  postgres_data:                                # 영구 데이터 보존 볼륨 엔티티 지정

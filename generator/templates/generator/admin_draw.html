@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>admin</title>
+</head>
+<body>
+    <h1>관리자 시스템</h1>
+    <p>제 {{ current_round.id }}회</p>
+    <p>당첨 번호: <strong>{{ current_round.winning_numbers|default:"추첨 전" }}</strong></p>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if current_round.winning_numbers %}
+            <input type="hidden" name="action" value="next_round">
+            <button type="submit" style="padding: 10px 20px; background-color: green; color: white; border: none; cursor: pointer; font-weight: bold;">
+                ★ 제 {{ current_round.id|add:1 }}회차 오픈 및 현재 회차 마감 ★
+            </button>
+        {% else %}
+            <input type="hidden" name="action" value="draw">
+            <button type="submit" style="padding: 10px 20px; background-color: red; color: white; border: none; cursor: pointer; font-weight: bold;">
+                추첨 / 당첨 확인 개시
+            </button>
+        {% endif %}
+    </form>
+    <hr>
+    <h2>판매 및 당첨 내역</h2>
+    <table border="1" cellpadding="5" style="border-collapse: collapse; width: 100%;">
+        <thead>
+            <tr style="background-color: #f2f2f2;">
+                <th>ID</th>
+                <th>번호</th>
+                <th>방식</th>
+                <th>결과</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in all_tickets %}
+                <tr>
+                    <td>{{ ticket.user.username }}</td>
+                    <td>{{ ticket.numbers }}</td>
+                    <td>{{ ticket.is_automatic|yesno:"자동,수동" }}</td>
+                    <td>
+                        {% if ticket.rank == '진행중' %}
+                            <span style="color: gray;">{{ ticket.rank }}</span>
+                        {% elif ticket.rank == '낙첨' %}
+                            <span style="color: red;">{{ ticket.rank }}</span>
+                        {% else %}
+                            <span style="color: blue; font-weight: bold;">★ {{ ticket.rank }} ★</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">판매된 복권이 없습니다.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <br>
+    <a href="{% url 'buy_ticket' %}">➔ 구매처</a>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>6/45 LOTTO</title>
+</head>
+<body>
+    <div style="display: flex; align-items: center; gap: 10px;">
+        안녕하세요, <strong>{{ current_user.username }}</strong>님 | 
+        <form method="post" action="/lotto/logout/" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" style="background: none; border: none; color: red; font-weight: bold; cursor: pointer; padding: 0; font-size: 16px; text-decoration: underline;">
+                [로그아웃]
+            </button>
+        </form>
+    </div>
+
+    <h1>제 {{ current_round.id }}회차 로또</h1>
+
+    {% if current_round.winning_numbers %}
+        <h3 style="color: red;">※ 본 회차는 판매가 마감되었습니다. 관리자가 다음 회차를 열 때까지 기다려주세요.</h3>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <label><input type="radio" name="is_automatic" value="true" checked onclick="toggleManual(true)"> 자동</label>
+            <label><input type="radio" name="is_automatic" value="false" onclick="toggleManual(false)"> 수동</label>
+            
+            <div id="manual_input" style="display:none; margin-top:10px;">
+                <input type="text" name="manual_numbers" placeholder="1,5,23,41,42,45">
+            </div>
+            <br><br>
+            <button type="submit">구매</button>
+        </form>
+    {% endif %}
+
+    <hr>
+    <h2>구매 내역 (제 {{ current_round.id }}회차)</h2>
+    <ul>
+        {% for ticket in my_tickets %}
+            <li>[{{ ticket.is_automatic|yesno:"자동,수동" }}] 번호: {{ ticket.numbers }} | 결과: <strong>{{ ticket.rank }}</strong></li>
+        {% empty %}
+            <li>이번 회차에 구매한 복권이 없습니다.</li>
+        {% endfor %}
+    </ul>
+
+    <script>
+        function toggleManual(isAuto) { document.getElementById('manual_input').style.display = isAuto ? 'none' : 'block'; }
+    </script>
+</body>
+</html>
